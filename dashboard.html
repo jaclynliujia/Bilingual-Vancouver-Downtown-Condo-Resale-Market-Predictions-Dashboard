@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Downtown Vancouver Resale Condo — Price Outlook 2026–2030</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1419;
+    --surface: #1a2129;
+    --surface-2: #232c36;
+    --border: #2d3742;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #4493f8;
+    --accent-2: #58a6ff;
+    --green: #3fb950;
+    --green-soft: #1f4d2a;
+    --yellow: #d29922;
+    --yellow-soft: #4a3a14;
+    --red: #f85149;
+    --red-soft: #4d1f1f;
+    --neutral: #6e7681;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; position: relative; }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.3px;
+    padding-right: 120px;
+  }
+  header .sub { color: var(--text-dim); font-size: 13px; }
+
+  /* Language toggle */
+  .lang-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 12.5px;
+    z-index: 10;
+  }
+  .lang-toggle button {
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .lang-toggle button:hover { color: var(--text); }
+  .lang-toggle button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .disclaimer {
+    background: var(--yellow-soft);
+    border: 1px solid #715a1c;
+    color: #f0d97a;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 40px 0 14px;
+    letter-spacing: -0.2px;
+  }
+  h3 {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin: 22px 0 10px;
+    color: var(--text);
+  }
+  p { margin: 8px 0; color: var(--text); }
+  .muted { color: var(--text-dim); font-size: 12.5px; }
+  .grid { display: grid; gap: 14px; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 900px) {
+    .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .card .label { color: var(--text-dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .card .value { font-size: 22px; font-weight: 600; margin-top: 6px; }
+  .card .delta { font-size: 12px; margin-top: 4px; color: var(--text-dim); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 13px;
+    margin: 8px 0 8px;
+  }
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 600;
+    color: var(--text-dim);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .neu { color: var(--text-dim); }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .pill-bear { background: var(--red-soft); color: #ff8a85; }
+  .pill-base { background: #1d3554; color: var(--accent-2); }
+  .pill-bull { background: var(--green-soft); color: #6fd17b; }
+
+  .heat { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .h-pos-3 { background: rgba(63,185,80,0.45); color: #fff; }
+  .h-pos-2 { background: rgba(63,185,80,0.30); }
+  .h-pos-1 { background: rgba(63,185,80,0.15); }
+  .h-zero  { background: rgba(110,118,129,0.15); color: var(--text-dim); }
+  .h-neg-1 { background: rgba(248,81,73,0.18); }
+  .h-neg-2 { background: rgba(248,81,73,0.32); }
+  .h-neg-3 { background: rgba(248,81,73,0.50); color: #fff; }
+
+  .pct-up-strong { background: rgba(63,185,80,0.30); color: #6fd17b; font-weight: 600; }
+  .pct-up { background: rgba(63,185,80,0.15); color: #6fd17b; }
+  .pct-flat { background: rgba(110,118,129,0.10); color: var(--text-dim); }
+  .pct-down { background: rgba(248,81,73,0.18); color: #ff8a85; }
+  .pct-down-strong { background: rgba(248,81,73,0.32); color: #ff8a85; font-weight: 600; }
+
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    height: 360px;
+    position: relative;
+  }
+  .chart-wrap canvas { max-height: 100%; }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin: 4px 0 14px;
+  }
+  .tab {
+    padding: 8px 14px;
+    cursor: pointer;
+    color: var(--text-dim);
+    border-bottom: 2px solid transparent;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent-2);
+    border-bottom-color: var(--accent-2);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  ul.compact { margin: 6px 0; padding-left: 22px; }
+  ul.compact li { margin: 3px 0; }
+
+  .footnote {
+    border-top: 1px solid var(--border);
+    margin-top: 36px;
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .legend-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-dim); margin: 6px 0 12px; }
+  .legend-row span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+
+  /* Language switching */
+  body.lang-en .zh { display: none; }
+  body.lang-zh .en { display: none; }
+  /* Inline spans default to inline; block ones need to keep block */
+  .lang-block { display: block; }
+  body.lang-en .zh.lang-block,
+  body.lang-zh .en.lang-block { display: none; }
+</style>
+</head>
+<body class="lang-en">
+<div class="container">
+
+<header>
+  <div class="lang-toggle">
+    <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+    <button id="btn-zh" onclick="setLang('zh')">中文</button>
+  </div>
+  <h1>
+    <span class="en">Downtown Vancouver Resale Condo Outlook · 2026–2030</span>
+    <span class="zh">温哥华市中心二手公寓展望 · 2026–2030</span>
+  </h1>
+  <div class="sub">
+    <span class="en">Post-2000 builds · Yaletown · West End · Coal Harbour · Downtown Core · Studio / 1BR / 2BR · Generated April 27, 2026</span>
+    <span class="zh">2000年后建成楼盘 · 耶鲁镇 · 西尾区 · 煤港 · 市中心核心区 · 开间 / 一房 / 两房 · 生成于2026年4月27日</span>
+  </div>
+  <div class="disclaimer">
+    <span class="en"><strong>Important:</strong> The price projections in this dashboard are illustrative scenario estimates built from publicly available macroeconomic data, government policy positions, CMHC supply data, and REBGV pricing trends as of early 2026. They are <em>not</em> investment advice or authoritative forecasts. Real estate outcomes depend on many factors that cannot be fully modeled. Use as a framework for thinking — not as a basis for transaction decisions.</span>
+    <span class="zh"><strong>重要提示：</strong>本仪表板中的价格预测为基于2026年初公开宏观经济数据、政府政策立场、CMHC供应数据及REBGV价格趋势构建的情景估算。此<em>非</em>投资建议或权威预测。房地产实际表现取决于诸多无法完全建模的因素。请将此作为思考框架使用——而非交易决策依据。</span>
+  </div>
+</header>
+
+<!-- ============= EXECUTIVE SUMMARY ============= -->
+<h2><span class="en">Executive Summary</span><span class="zh">执行摘要</span></h2>
+<p class="en lang-block">Under the <strong>base case</strong>, post-2000 Downtown Vancouver resale condos are projected to compound roughly <strong>+18% to +25% cumulatively over 2026–2030</strong>, with the strongest gains in 2027–2028 as the post-2023 presale freeze translates to a thin completion pipeline meeting recovering demand. The bear case (≈ -2% to +6% cumulative) requires a renewal-cliff-driven correction plus deeper immigration cuts. The bull case (≈ +35% to +45% cumulative) requires faster BoC easing back toward 2% plus restored immigration flows.</p>
+<p class="zh lang-block">在<strong>基准情景</strong>下，温哥华市中心2000年后建成的二手公寓预计在<strong>2026–2030年间累计上涨约+18%至+25%</strong>，其中2027–2028年涨幅最强劲，因2023年后楼花市场停滞导致建成量稀缺，恰逢需求复苏。悲观情景（约-2%至+6%累计）需出现按揭续贷压力引发的回调，叠加更深度的移民削减。乐观情景（约+35%至+45%累计）需加拿大央行更快降息至2%附近，且移民流量恢复。</p>
+
+<div class="grid grid-4" style="margin-top:14px">
+  <div class="card">
+    <div class="label"><span class="en">2026 BoC Policy Rate</span><span class="zh">2026年央行政策利率</span></div>
+    <div class="value">2.50%</div>
+    <div class="delta"><span class="en">↓ from 5.00% peak (2023). Target inflation 2.0% ± 1.0%.</span><span class="zh">较2023年5.00%峰值下降。通胀目标2.0% ± 1.0%。</span></div>
+  </div>
+  <div class="card">
+    <div class="label"><span class="en">5-Yr Cumulative (Base)</span><span class="zh">5年累计涨幅 (基准)</span></div>
+    <div class="value">+21.4%</div>
+    <div class="delta"><span class="en">Avg. across neighbourhoods & unit types</span><span class="zh">各社区与户型平均</span></div>
+  </div>
+  <div class="card">
+    <div class="label"><span class="en">Best Performer (Base)</span><span class="zh">表现最佳 (基准)</span></div>
+    <div class="value"><span class="en">Coal Harbour 2BR</span><span class="zh">煤港两房</span></div>
+    <div class="delta"><span class="en">+27% cumulative · waterfront scarcity</span><span class="zh">累计+27% · 海滨稀缺性</span></div>
+  </div>
+  <div class="card">
+    <div class="label"><span class="en">Weakest (Base)</span><span class="zh">表现最弱 (基准)</span></div>
+    <div class="value"><span class="en">Downtown Core Studio</span><span class="zh">市中心核心区开间</span></div>
+    <div class="delta"><span class="en">+13% cumulative · investor-driven, rate-sensitive</span><span class="zh">累计+13% · 投资者主导，利率敏感</span></div>
+  </div>
+</div>
+
+<!-- ============= MACRO ASSUMPTIONS ============= -->
+<h2><span class="en">Macroeconomic Assumptions (Base Case)</span><span class="zh">宏观经济假设 (基准情景)</span></h2>
+<p class="en lang-block">The price projections downstream of this section are anchored to these explicit macro assumptions. Bear and bull scenarios apply spreads to these inputs.</p>
+<p class="zh lang-block">下文的价格预测均基于以下明确的宏观假设。悲观与乐观情景在此基础上应用调整幅度。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Indicator</span><span class="zh">指标</span></th>
+      <th class="num">2026</th>
+      <th class="num">2027</th>
+      <th class="num">2028</th>
+      <th class="num">2029</th>
+      <th class="num">2030</th>
+      <th><span class="en">Source / Anchor</span><span class="zh">来源 / 依据</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="en">BoC overnight rate (year-end)</span><span class="zh">央行隔夜利率 (年末)</span></td>
+      <td class="num">2.50%</td><td class="num">2.50%</td><td class="num">2.75%</td><td class="num">3.00%</td><td class="num">3.00%</td>
+      <td class="muted"><span class="en">BoC Monetary Policy Report; OIS curve</span><span class="zh">加拿大央行货币政策报告；OIS曲线</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">5-yr fixed mortgage (avg)</span><span class="zh">5年固定房贷利率 (均值)</span></td>
+      <td class="num">4.50%</td><td class="num">4.10%</td><td class="num">4.10%</td><td class="num">4.25%</td><td class="num">4.30%</td>
+      <td class="muted"><span class="en">GoC 5-yr + ~150bp spread</span><span class="zh">加拿大政府5年期债券 + 约150个基点</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">CPI inflation (BoC target = 2%)</span><span class="zh">CPI通胀率 (央行目标=2%)</span></td>
+      <td class="num">2.4%</td><td class="num">2.1%</td><td class="num">2.0%</td><td class="num">2.0%</td><td class="num">2.1%</td>
+      <td class="muted"><span class="en">BoC inflation outlook; converges to target</span><span class="zh">央行通胀展望；收敛至目标</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Federal PR immigration target (000s)</span><span class="zh">联邦永久居民移民目标 (千人)</span></td>
+      <td class="num">395</td><td class="num">380</td><td class="num">380</td><td class="num">390</td><td class="num">400</td>
+      <td class="muted"><span class="en">IRCC 2025–2027 plan; assumed gradual normalization</span><span class="zh">IRCC 2025–2027计划；假设逐步恢复正常</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">BC share of newcomers (estimate)</span><span class="zh">BC省接收新移民比例 (估算)</span></td>
+      <td class="num">14.5%</td><td class="num">14.5%</td><td class="num">14.5%</td><td class="num">14.7%</td><td class="num">14.7%</td>
+      <td class="muted"><span class="en">StatCan historical share</span><span class="zh">加拿大统计局历史比例</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Metro Van. employment growth</span><span class="zh">大温就业增长</span></td>
+      <td class="num">+1.2%</td><td class="num">+1.5%</td><td class="num">+1.6%</td><td class="num">+1.4%</td><td class="num">+1.3%</td>
+      <td class="muted"><span class="en">BC Stats trend</span><span class="zh">BC统计局趋势</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Downtown completions (units, est.)</span><span class="zh">市中心完工量 (套，估算)</span></td>
+      <td class="num">~2,800</td><td class="num">~2,200</td><td class="num">~1,400</td><td class="num">~1,500</td><td class="num">~2,100</td>
+      <td class="muted"><span class="en">CMHC pipeline; reflects 2023–24 presale freeze</span><span class="zh">CMHC管道数据；反映2023–24年楼花停滞</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="grid grid-2" style="margin-top:16px">
+  <div class="card">
+    <h3 style="margin-top:0"><span class="en">BoC Inflation Path · Why It Matters Most</span><span class="zh">央行通胀路径 · 为何最关键</span></h3>
+    <p class="en lang-block muted" style="font-size:12.5px;line-height:1.55">The Bank of Canada's 2% target is the linchpin. CPI returning to target through 2026 unlocks the rate-cutting room that drives mortgage affordability. Each 25bp cut in fixed rates expands borrower qualification by roughly 2–3%. Sticky shelter inflation (a major CPI component) is itself driven by housing — creating a feedback loop where price moderation supports rate cuts which then support price recovery.</p>
+    <p class="zh lang-block muted" style="font-size:12.5px;line-height:1.55">加拿大央行的2%通胀目标是关键所在。CPI在2026年期间回归目标，将释放降息空间，进而提升房贷负担能力。固定利率每下降25个基点，借款人贷款资格约扩大2–3%。粘性住房通胀（CPI主要构成）本身由住房驱动——形成反馈循环：价格趋稳支持降息，而降息又支持价格复苏。</p>
+    <ul class="compact muted en lang-block" style="font-size:12.5px">
+      <li><strong>Upside:</strong> Faster disinflation → BoC at 2.00% by late 2026</li>
+      <li><strong>Downside:</strong> Tariff-driven goods inflation → rates held at 3.00%+</li>
+    </ul>
+    <ul class="compact muted zh lang-block" style="font-size:12.5px">
+      <li><strong>上行风险：</strong>通胀更快下降 → 央行2026年底降至2.00%</li>
+      <li><strong>下行风险：</strong>关税驱动的商品通胀 → 利率维持3.00%以上</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0"><span class="en">Immigration · Demand Floor</span><span class="zh">移民 · 需求底线</span></h3>
+    <p class="en lang-block muted" style="font-size:12.5px;line-height:1.55">Federal targets were trimmed in late 2024 (from 500K to ~395K PRs) plus caps on temporary residents and international students. Metro Vancouver historically absorbs ~14–15% of newcomers. Reduced flow removes ~15K–20K annual demand units regionally vs. peak. Crucially, <em>permanent</em> residents are exempt from the foreign buyer ban — so PR composition matters more than headline numbers.</p>
+    <p class="zh lang-block muted" style="font-size:12.5px;line-height:1.55">联邦移民目标在2024年末被削减（从50万降至约39.5万永久居民），同时对临时居民和国际学生设上限。大温历来接收约14–15%的新移民。流量减少使区域内年度需求较峰值减少约1.5万至2万套。关键是，<em>永久</em>居民豁免于外国买家禁令——因此永久居民构成比总量更重要。</p>
+    <ul class="compact muted en lang-block" style="font-size:12.5px">
+      <li><strong>Upside:</strong> Targets restored to 450K+ post-2027</li>
+      <li><strong>Downside:</strong> Further cuts to 350K range</li>
+    </ul>
+    <ul class="compact muted zh lang-block" style="font-size:12.5px">
+      <li><strong>上行风险：</strong>2027年后目标恢复至45万以上</li>
+      <li><strong>下行风险：</strong>进一步削减至35万区间</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============= QUANTIFIED FACTOR MATRIX ============= -->
+<h2><span class="en">Quantified Factor Impact Matrix</span><span class="zh">量化因素影响矩阵</span></h2>
+<p class="en lang-block">Each factor is scored from <strong>−3 (strongly negative)</strong> to <strong>+3 (strongly positive)</strong> for its impact on Downtown post-2000 condo prices in each year. Scores are subjective but disciplined: they should sum within reason to the resulting % change. Use as a decomposition, not as a precise quantitative model.</p>
+<p class="zh lang-block">每项因素按<strong>−3 (强烈负面)</strong>至<strong>+3 (强烈正面)</strong>评分，反映其对市中心2000年后建成公寓价格在各年度的影响。评分主观但有据：合理累加应大致对应预测的涨幅。请视为分解工具，而非精确的定量模型。</p>
+
+<div class="legend-row">
+  <span><span class="legend-swatch" style="background:rgba(248,81,73,0.50)"></span><span class="en">−3 strong negative</span><span class="zh">−3 强烈负面</span></span>
+  <span><span class="legend-swatch" style="background:rgba(248,81,73,0.32)"></span>−2</span>
+  <span><span class="legend-swatch" style="background:rgba(248,81,73,0.18)"></span>−1</span>
+  <span><span class="legend-swatch" style="background:rgba(110,118,129,0.15)"></span><span class="en">0 neutral</span><span class="zh">0 中性</span></span>
+  <span><span class="legend-swatch" style="background:rgba(63,185,80,0.15)"></span>+1</span>
+  <span><span class="legend-swatch" style="background:rgba(63,185,80,0.30)"></span>+2</span>
+  <span><span class="legend-swatch" style="background:rgba(63,185,80,0.45)"></span><span class="en">+3 strong positive</span><span class="zh">+3 强烈正面</span></span>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Factor</span><span class="zh">因素</span></th>
+      <th><span class="en">Weight</span><span class="zh">权重</span></th>
+      <th class="num">2026</th><th class="num">2027</th><th class="num">2028</th><th class="num">2029</th><th class="num">2030</th>
+      <th><span class="en">Mechanism</span><span class="zh">作用机制</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="en">BoC rate trajectory</span><span class="zh">央行利率走势</span></td>
+      <td class="muted"><span class="en">Very high</span><span class="zh">极高</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-pos-2">+2</td><td class="heat h-pos-2">+2</td><td class="heat h-pos-1">+1</td><td class="heat h-zero">0</td>
+      <td class="muted"><span class="en">Each 25bp cut ≈ +2-3% buyer qualification</span><span class="zh">每降25基点 ≈ 买家资格+2-3%</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Inflation trajectory (toward 2%)</span><span class="zh">通胀走势 (向2%靠拢)</span></td>
+      <td class="muted"><span class="en">High</span><span class="zh">高</span></td>
+      <td class="heat h-zero">0</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td>
+      <td class="muted"><span class="en">Real-asset hedge; nominal price floor</span><span class="zh">实物资产对冲；名义价格底线</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Mortgage renewal cliff (2020–22 originations)</span><span class="zh">房贷续贷悬崖 (2020-22年发放)</span></td>
+      <td class="muted"><span class="en">High</span><span class="zh">高</span></td>
+      <td class="heat h-neg-2">−2</td><td class="heat h-neg-1">−1</td><td class="heat h-pos-1">+1</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td>
+      <td class="muted"><span class="en">Forced inventory peaks 2026; relief by 2028</span><span class="zh">被迫挂牌2026年达峰；2028年缓解</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Supply pipeline (presale freeze legacy)</span><span class="zh">供应管道 (楼花停滞遗留)</span></td>
+      <td class="muted"><span class="en">Very high</span><span class="zh">极高</span></td>
+      <td class="heat h-zero">0</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-3">+3</td><td class="heat h-pos-2">+2</td><td class="heat h-zero">0</td>
+      <td class="muted"><span class="en">2023–24 freeze → 2027–29 completion drought</span><span class="zh">2023-24停滞 → 2027-29年完工荒</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Immigration / population growth</span><span class="zh">移民 / 人口增长</span></td>
+      <td class="muted"><span class="en">High</span><span class="zh">高</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-zero">0</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td>
+      <td class="muted"><span class="en">Reduced PR targets; recovery assumed late decade</span><span class="zh">永久居民目标削减；假设末段恢复</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Federal foreign buyer ban</span><span class="zh">联邦外国买家禁令</span></td>
+      <td class="muted"><span class="en">Medium</span><span class="zh">中</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td>
+      <td class="muted"><span class="en">Extended to Jan 2027; possibly extended again</span><span class="zh">延至2027年1月；或再次延期</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">BC home flipping tax + STR rules</span><span class="zh">BC省炒房税+短租规定</span></td>
+      <td class="muted"><span class="en">Low–Medium</span><span class="zh">低–中</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td>
+      <td class="muted"><span class="en">Discourages investor short-holds</span><span class="zh">抑制投资者短期持有</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Strata insurance / aging stock costs</span><span class="zh">物业保险 / 老旧楼盘成本</span></td>
+      <td class="muted"><span class="en">Medium</span><span class="zh">中</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td>
+      <td class="muted"><span class="en">Premiums + capex on 25–30 yr buildings</span><span class="zh">25-30年楼龄保费+资本支出</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Office market / downtown vibrancy</span><span class="zh">写字楼市场 / 市中心活力</span></td>
+      <td class="muted"><span class="en">Medium</span><span class="zh">中</span></td>
+      <td class="heat h-neg-1">−1</td><td class="heat h-zero">0</td><td class="heat h-zero">0</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td>
+      <td class="muted"><span class="en">Hybrid work persistence; office-to-resi conversions</span><span class="zh">混合办公持续；写字楼改住宅</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Wealth transfer / family equity</span><span class="zh">财富传承 / 家庭资金</span></td>
+      <td class="muted"><span class="en">Medium</span><span class="zh">中</span></td>
+      <td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td>
+      <td class="muted"><span class="en">Boomer-to-millennial transfer accelerates</span><span class="zh">婴儿潮一代向千禧一代加速传承</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Asia-Pacific capital flows</span><span class="zh">亚太资金流入</span></td>
+      <td class="muted"><span class="en">Medium</span><span class="zh">中</span></td>
+      <td class="heat h-zero">0</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td><td class="heat h-pos-1">+1</td>
+      <td class="muted"><span class="en">Via PRs/family — ban doesn't fully restrict</span><span class="zh">通过永久居民/家庭——禁令未完全限制</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Climate / seismic risk pricing</span><span class="zh">气候 / 地震风险定价</span></td>
+      <td class="muted"><span class="en">Low</span><span class="zh">低</span></td>
+      <td class="heat h-zero">0</td><td class="heat h-zero">0</td><td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td><td class="heat h-neg-1">−1</td>
+      <td class="muted"><span class="en">Insurance + regulatory upgrades</span><span class="zh">保险+监管升级</span></td>
+    </tr>
+    <tr style="background:var(--surface-2)">
+      <td><strong><span class="en">Net composite (base case)</span><span class="zh">净合计 (基准情景)</span></strong></td>
+      <td class="muted"></td>
+      <td class="heat h-neg-2"><strong>−6</strong></td><td class="heat h-pos-1"><strong>+1</strong></td><td class="heat h-pos-3"><strong>+7</strong></td><td class="heat h-pos-2"><strong>+5</strong></td><td class="heat h-pos-2"><strong>+3</strong></td>
+      <td class="muted"><span class="en">Decomposes to YoY % change shape</span><span class="zh">分解为年度涨幅走势</span></td>
+    </tr>
+  </tbody>
+</table>
+<p class="muted en lang-block" style="margin-top:8px">Note: the composite scores translate non-linearly to % price change. 2026 shows a negative composite but small positive headline price change because supply remains tight and the negatives are largely already priced in to early-2026 levels. Price trajectory is shaped by <em>change</em> in conditions, not levels.</p>
+<p class="muted zh lang-block" style="margin-top:8px">注：合计评分与价格涨幅之间为非线性关系。2026年合计为负但价格仍小幅正增长，原因是供应紧张且负面因素已大致体现在2026年初的价格中。价格走势由条件的<em>变化</em>决定，而非绝对水平。</p>
+
+<!-- ============= SCENARIOS OVERVIEW ============= -->
+<h2><span class="en">Three Scenarios</span><span class="zh">三种情景</span></h2>
+<div class="grid grid-3">
+  <div class="card">
+    <span class="pill pill-bear"><span class="en">BEAR</span><span class="zh">悲观</span></span>
+    <h3 style="margin-top:8px"><span class="en">Renewal Cliff + Restrictive</span><span class="zh">续贷悬崖 + 货币紧缩</span></h3>
+    <p class="muted en lang-block" style="font-size:12.5px">BoC holds at 3.25%+ on sticky inflation. Renewal stress drives forced sales. Immigration cut deeper. Office vacancy worsens. Cumulative 2026–2030: <strong style="color:#ff8a85">−2% to +6%</strong></p>
+    <p class="muted zh lang-block" style="font-size:12.5px">通胀粘性使央行维持3.25%以上。续贷压力引发被迫抛售。移民进一步削减。写字楼空置率恶化。2026–2030累计：<strong style="color:#ff8a85">−2% 至 +6%</strong></p>
+  </div>
+  <div class="card" style="border-color:var(--accent)">
+    <span class="pill pill-base"><span class="en">BASE</span><span class="zh">基准</span></span>
+    <h3 style="margin-top:8px"><span class="en">Glide Path to 2% Inflation</span><span class="zh">通胀平稳回归2%</span></h3>
+    <p class="muted en lang-block" style="font-size:12.5px">BoC at 2.50–3.00%. Inflation lands near target. Immigration normalizes. Supply trough drives mid-decade tightness. Cumulative 2026–2030: <strong style="color:var(--accent-2)">+18% to +27%</strong></p>
+    <p class="muted zh lang-block" style="font-size:12.5px">央行利率2.50–3.00%。通胀回归目标附近。移民逐步恢复正常。供应低谷驱动中期偏紧。2026–2030累计：<strong style="color:var(--accent-2)">+18% 至 +27%</strong></p>
+  </div>
+  <div class="card">
+    <span class="pill pill-bull"><span class="en">BULL</span><span class="zh">乐观</span></span>
+    <h3 style="margin-top:8px"><span class="en">Fast Easing + Demand Surge</span><span class="zh">快速宽松 + 需求激增</span></h3>
+    <p class="muted en lang-block" style="font-size:12.5px">BoC cuts to 2.00% by late 2026. Immigration restored to 450K+. Asian capital flows resume. Supply shortage acute. Cumulative 2026–2030: <strong style="color:#6fd17b">+35% to +47%</strong></p>
+    <p class="muted zh lang-block" style="font-size:12.5px">央行2026年底降至2.00%。移民恢复至45万以上。亚洲资金流入重启。供应严重短缺。2026–2030累计：<strong style="color:#6fd17b">+35% 至 +47%</strong></p>
+  </div>
+</div>
+
+<!-- ============= ANNUAL % CHANGE BY UNIT TYPE ============= -->
+<h2><span class="en">Annual % Change by Unit Type · Base Case</span><span class="zh">按户型分类的年度涨幅 · 基准情景</span></h2>
+<p class="muted en lang-block">Aggregate Downtown Vancouver (post-2000), before neighbourhood adjustments. Studios are most rate-sensitive (heaviest investor share); 2BR has structural support from millennial families aging into the segment.</p>
+<p class="muted zh lang-block">温哥华市中心总体（2000年后建成），未含社区调整。开间对利率最敏感（投资者占比最高）；两房受千禧一代组建家庭进入该细分市场的结构性支撑。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Unit Type</span><span class="zh">户型</span></th>
+      <th class="num">2026</th><th class="num">2027</th><th class="num">2028</th><th class="num">2029</th><th class="num">2030</th>
+      <th class="num"><span class="en">5-yr Cumulative</span><span class="zh">5年累计</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="en">Studio</span><span class="zh">开间</span></td>
+      <td class="num pct-up">+1.5%</td><td class="num pct-up">+3.5%</td><td class="num pct-up-strong">+4.5%</td><td class="num pct-up">+2.5%</td><td class="num pct-up">+2.0%</td>
+      <td class="num pct-up-strong">+14.7%</td>
+    </tr>
+    <tr>
+      <td><span class="en">1 Bedroom</span><span class="zh">一房</span></td>
+      <td class="num pct-up">+2.5%</td><td class="num pct-up-strong">+4.5%</td><td class="num pct-up-strong">+5.5%</td><td class="num pct-up">+3.5%</td><td class="num pct-up">+2.5%</td>
+      <td class="num pct-up-strong">+20.4%</td>
+    </tr>
+    <tr>
+      <td><span class="en">2 Bedroom</span><span class="zh">两房</span></td>
+      <td class="num pct-up">+3.0%</td><td class="num pct-up-strong">+5.0%</td><td class="num pct-up-strong">+6.0%</td><td class="num pct-up-strong">+4.5%</td><td class="num pct-up">+3.5%</td>
+      <td class="num pct-up-strong">+24.4%</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3><span class="en">Neighbourhood Adjustment (vs. aggregate trend)</span><span class="zh">社区调整 (相对总体趋势)</span></h3>
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Neighbourhood</span><span class="zh">社区</span></th>
+      <th><span class="en">Character</span><span class="zh">特征</span></th>
+      <th class="num"><span class="en">Annual Adj.</span><span class="zh">年度调整</span></th>
+      <th class="num"><span class="en">5-yr Adj.</span><span class="zh">5年调整</span></th>
+      <th><span class="en">Driver</span><span class="zh">驱动因素</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="en">Coal Harbour</span><span class="zh">煤港</span></td>
+      <td><span class="en">Waterfront luxury, scarce land</span><span class="zh">海滨豪华，土地稀缺</span></td>
+      <td class="num pct-up-strong">+0.6%/yr</td>
+      <td class="num pct-up-strong">+3.0%</td>
+      <td class="muted"><span class="en">Constrained supply, foreign-PR appeal, view premiums</span><span class="zh">供应受限、永居买家偏好、景观溢价</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Yaletown</span><span class="zh">耶鲁镇</span></td>
+      <td><span class="en">Premium urban, established</span><span class="zh">高端都市，成熟社区</span></td>
+      <td class="num pct-flat">+0.0%/yr</td>
+      <td class="num pct-flat">+0.0%</td>
+      <td class="muted"><span class="en">Baseline reference; balanced supply/demand</span><span class="zh">基准参照；供需平衡</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">West End</span><span class="zh">西尾区</span></td>
+      <td><span class="en">Older mix, limited post-2000 stock</span><span class="zh">老旧混合，2000年后楼盘有限</span></td>
+      <td class="num pct-down">−0.3%/yr</td>
+      <td class="num pct-down">−1.5%</td>
+      <td class="muted"><span class="en">Few post-2000 buildings; upside from area redevelopment</span><span class="zh">2000年后楼盘较少；区域再开发带来上行潜力</span></td>
+    </tr>
+    <tr>
+      <td><span class="en">Downtown Core</span><span class="zh">市中心核心区</span></td>
+      <td><span class="en">Investor-heavy, denser supply</span><span class="zh">投资者集中，供应密集</span></td>
+      <td class="num pct-down">−0.5%/yr</td>
+      <td class="num pct-down">−2.5%</td>
+      <td class="muted"><span class="en">Highest investor share, smaller floorplates, more competition</span><span class="zh">投资者占比最高、户型较小、竞争更激烈</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============= CHARTS ============= -->
+<h2><span class="en">Price Trajectory Visualizations</span><span class="zh">价格走势图</span></h2>
+
+<h3><span class="en">Price Index by Neighbourhood (Base Case · 1BR · 2025 = 100)</span><span class="zh">各社区价格指数 (基准情景 · 一房 · 2025=100)</span></h3>
+<div class="chart-wrap"><canvas id="chart-nbhd"></canvas></div>
+
+<h3><span class="en">Price Index by Unit Type (Base Case · Aggregate Downtown · 2025 = 100)</span><span class="zh">各户型价格指数 (基准情景 · 市中心总体 · 2025=100)</span></h3>
+<div class="chart-wrap"><canvas id="chart-unit"></canvas></div>
+
+<h3><span class="en">Three-Scenario Range · Coal Harbour 1BR (2025 = 100)</span><span class="zh">三情景区间 · 煤港一房 (2025=100)</span></h3>
+<div class="chart-wrap"><canvas id="chart-scenario"></canvas></div>
+
+<!-- ============= DETAILED PRICE TABLES ============= -->
+<h2><span class="en">Detailed Price Projections · Base Case</span><span class="zh">详细价格预测 · 基准情景</span></h2>
+<p class="muted en lang-block">Estimated median resale prices for post-2000 buildings. Q1 2026 anchor prices reflect REBGV trends + neighbourhood-level brokerage data. % changes apply unit-type trend × neighbourhood adjustment compounded.</p>
+<p class="muted zh lang-block">2000年后建成楼盘的二手中位价估算。2026年第一季度锚定价反映REBGV趋势加社区层面经纪商数据。涨幅按"户型趋势×社区调整"复利计算。</p>
+
+<div class="tabs">
+  <div class="tab active" data-tab="coal"><span class="en">Coal Harbour</span><span class="zh">煤港</span></div>
+  <div class="tab" data-tab="yale"><span class="en">Yaletown</span><span class="zh">耶鲁镇</span></div>
+  <div class="tab" data-tab="west"><span class="en">West End</span><span class="zh">西尾区</span></div>
+  <div class="tab" data-tab="core"><span class="en">Downtown Core</span><span class="zh">市中心核心区</span></div>
+</div>
+
+<!-- COAL HARBOUR -->
+<div class="tab-content active" id="tab-coal">
+  <table>
+    <thead>
+      <tr>
+        <th><span class="en">Unit Type</span><span class="zh">户型</span></th>
+        <th class="num"><span class="en">2026 (Q1 anchor)</span><span class="zh">2026 Q1锚定</span></th>
+        <th class="num"><span class="en">2026 YE</span><span class="zh">2026年末</span></th>
+        <th class="num"><span class="en">2027 YE</span><span class="zh">2027年末</span></th>
+        <th class="num"><span class="en">2028 YE</span><span class="zh">2028年末</span></th>
+        <th class="num"><span class="en">2029 YE</span><span class="zh">2029年末</span></th>
+        <th class="num"><span class="en">2030 YE</span><span class="zh">2030年末</span></th>
+        <th class="num"><span class="en">5-yr Total</span><span class="zh">5年合计</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="en">Studio</span><span class="zh">开间</span></td>
+        <td class="num">$650,000</td>
+        <td class="num pct-up">$663,650 <span class="muted">(+2.1%)</span></td>
+        <td class="num pct-up">$691,000 <span class="muted">(+4.1%)</span></td>
+        <td class="num pct-up-strong">$726,200 <span class="muted">(+5.1%)</span></td>
+        <td class="num pct-up">$748,800 <span class="muted">(+3.1%)</span></td>
+        <td class="num pct-up">$768,200 <span class="muted">(+2.6%)</span></td>
+        <td class="num pct-up-strong">+18.2%</td>
+      </tr>
+      <tr>
+        <td><span class="en">1 Bedroom</span><span class="zh">一房</span></td>
+        <td class="num">$925,000</td>
+        <td class="num pct-up">$953,700 <span class="muted">(+3.1%)</span></td>
+        <td class="num pct-up-strong">$1,002,300 <span class="muted">(+5.1%)</span></td>
+        <td class="num pct-up-strong">$1,063,400 <span class="muted">(+6.1%)</span></td>
+        <td class="num pct-up-strong">$1,107,000 <span class="muted">(+4.1%)</span></td>
+        <td class="num pct-up">$1,141,300 <span class="muted">(+3.1%)</span></td>
+        <td class="num pct-up-strong">+23.4%</td>
+      </tr>
+      <tr>
+        <td><span class="en">2 Bedroom</span><span class="zh">两房</span></td>
+        <td class="num">$1,850,000</td>
+        <td class="num pct-up-strong">$1,916,600 <span class="muted">(+3.6%)</span></td>
+        <td class="num pct-up-strong">$2,023,900 <span class="muted">(+5.6%)</span></td>
+        <td class="num pct-up-strong">$2,158,500 <span class="muted">(+6.6%)</span></td>
+        <td class="num pct-up-strong">$2,260,000 <span class="muted">(+4.7%)</span></td>
+        <td class="num pct-up-strong">$2,346,600 <span class="muted">(+3.8%)</span></td>
+        <td class="num pct-up-strong">+26.8%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- YALETOWN -->
+<div class="tab-content" id="tab-yale">
+  <table>
+    <thead>
+      <tr>
+        <th><span class="en">Unit Type</span><span class="zh">户型</span></th>
+        <th class="num"><span class="en">2026 (Q1 anchor)</span><span class="zh">2026 Q1锚定</span></th>
+        <th class="num"><span class="en">2026 YE</span><span class="zh">2026年末</span></th>
+        <th class="num"><span class="en">2027 YE</span><span class="zh">2027年末</span></th>
+        <th class="num"><span class="en">2028 YE</span><span class="zh">2028年末</span></th>
+        <th class="num"><span class="en">2029 YE</span><span class="zh">2029年末</span></th>
+        <th class="num"><span class="en">2030 YE</span><span class="zh">2030年末</span></th>
+        <th class="num"><span class="en">5-yr Total</span><span class="zh">5年合计</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="en">Studio</span><span class="zh">开间</span></td>
+        <td class="num">$575,000</td>
+        <td class="num pct-up">$583,600 <span class="muted">(+1.5%)</span></td>
+        <td class="num pct-up">$604,000 <span class="muted">(+3.5%)</span></td>
+        <td class="num pct-up-strong">$631,200 <span class="muted">(+4.5%)</span></td>
+        <td class="num pct-up">$647,000 <span class="muted">(+2.5%)</span></td>
+        <td class="num pct-up">$659,900 <span class="muted">(+2.0%)</span></td>
+        <td class="num pct-up-strong">+14.8%</td>
+      </tr>
+      <tr>
+        <td><span class="en">1 Bedroom</span><span class="zh">一房</span></td>
+        <td class="num">$815,000</td>
+        <td class="num pct-up">$835,400 <span class="muted">(+2.5%)</span></td>
+        <td class="num pct-up-strong">$873,000 <span class="muted">(+4.5%)</span></td>
+        <td class="num pct-up-strong">$921,000 <span class="muted">(+5.5%)</span></td>
+        <td class="num pct-up">$953,200 <span class="muted">(+3.5%)</span></td>
+        <td class="num pct-up">$977,000 <span class="muted">(+2.5%)</span></td>
+        <td class="num pct-up-strong">+19.9%</td>
+      </tr>
+      <tr>
+        <td><span class="en">2 Bedroom</span><span class="zh">两房</span></td>
+        <td class="num">$1,450,000</td>
+        <td class="num pct-up">$1,493,500 <span class="muted">(+3.0%)</span></td>
+        <td class="num pct-up-strong">$1,568,200 <span class="muted">(+5.0%)</span></td>
+        <td class="num pct-up-strong">$1,662,300 <span class="muted">(+6.0%)</span></td>
+        <td class="num pct-up-strong">$1,737,100 <span class="muted">(+4.5%)</span></td>
+        <td class="num pct-up">$1,797,900 <span class="muted">(+3.5%)</span></td>
+        <td class="num pct-up-strong">+24.0%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- WEST END -->
+<div class="tab-content" id="tab-west">
+  <table>
+    <thead>
+      <tr>
+        <th><span class="en">Unit Type</span><span class="zh">户型</span></th>
+        <th class="num"><span class="en">2026 (Q1 anchor)</span><span class="zh">2026 Q1锚定</span></th>
+        <th class="num"><span class="en">2026 YE</span><span class="zh">2026年末</span></th>
+        <th class="num"><span class="en">2027 YE</span><span class="zh">2027年末</span></th>
+        <th class="num"><span class="en">2028 YE</span><span class="zh">2028年末</span></th>
+        <th class="num"><span class="en">2029 YE</span><span class="zh">2029年末</span></th>
+        <th class="num"><span class="en">2030 YE</span><span class="zh">2030年末</span></th>
+        <th class="num"><span class="en">5-yr Total</span><span class="zh">5年合计</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="en">Studio</span><span class="zh">开间</span></td>
+        <td class="num">$540,000</td>
+        <td class="num pct-up">$546,500 <span class="muted">(+1.2%)</span></td>
+        <td class="num pct-up">$564,000 <span class="muted">(+3.2%)</span></td>
+        <td class="num pct-up">$587,800 <span class="muted">(+4.2%)</span></td>
+        <td class="num pct-up">$600,700 <span class="muted">(+2.2%)</span></td>
+        <td class="num pct-up">$610,900 <span class="muted">(+1.7%)</span></td>
+        <td class="num pct-up-strong">+13.1%</td>
+      </tr>
+      <tr>
+        <td><span class="en">1 Bedroom</span><span class="zh">一房</span></td>
+        <td class="num">$765,000</td>
+        <td class="num pct-up">$781,800 <span class="muted">(+2.2%)</span></td>
+        <td class="num pct-up">$814,700 <span class="muted">(+4.2%)</span></td>
+        <td class="num pct-up-strong">$857,200 <span class="muted">(+5.2%)</span></td>
+        <td class="num pct-up">$884,700 <span class="muted">(+3.2%)</span></td>
+        <td class="num pct-up">$904,200 <span class="muted">(+2.2%)</span></td>
+        <td class="num pct-up-strong">+18.2%</td>
+      </tr>
+      <tr>
+        <td><span class="en">2 Bedroom</span><span class="zh">两房</span></td>
+        <td class="num">$1,250,000</td>
+        <td class="num pct-up">$1,283,800 <span class="muted">(+2.7%)</span></td>
+        <td class="num pct-up-strong">$1,344,100 <span class="muted">(+4.7%)</span></td>
+        <td class="num pct-up-strong">$1,420,800 <span class="muted">(+5.7%)</span></td>
+        <td class="num pct-up-strong">$1,480,500 <span class="muted">(+4.2%)</span></td>
+        <td class="num pct-up">$1,528,000 <span class="muted">(+3.2%)</span></td>
+        <td class="num pct-up-strong">+22.2%</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted en lang-block" style="font-size:12px">Note: West End has limited post-2000 inventory (e.g., 1500 Robson area, isolated towers). Comp data thinner; wider uncertainty band.</p>
+  <p class="muted zh lang-block" style="font-size:12px">注：西尾区2000年后建成楼盘有限（如1500 Robson一带的零星塔楼）。可比数据较少；不确定性区间更宽。</p>
+</div>
+
+<!-- DOWNTOWN CORE -->
+<div class="tab-content" id="tab-core">
+  <table>
+    <thead>
+      <tr>
+        <th><span class="en">Unit Type</span><span class="zh">户型</span></th>
+        <th class="num"><span class="en">2026 (Q1 anchor)</span><span class="zh">2026 Q1锚定</span></th>
+        <th class="num"><span class="en">2026 YE</span><span class="zh">2026年末</span></th>
+        <th class="num"><span class="en">2027 YE</span><span class="zh">2027年末</span></th>
+        <th class="num"><span class="en">2028 YE</span><span class="zh">2028年末</span></th>
+        <th class="num"><span class="en">2029 YE</span><span class="zh">2029年末</span></th>
+        <th class="num"><span class="en">2030 YE</span><span class="zh">2030年末</span></th>
+        <th class="num"><span class="en">5-yr Total</span><span class="zh">5年合计</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="en">Studio</span><span class="zh">开间</span></td>
+        <td class="num">$525,000</td>
+        <td class="num pct-up">$530,300 <span class="muted">(+1.0%)</span></td>
+        <td class="num pct-up">$546,200 <span class="muted">(+3.0%)</span></td>
+        <td class="num pct-up">$568,000 <span class="muted">(+4.0%)</span></td>
+        <td class="num pct-up">$579,400 <span class="muted">(+2.0%)</span></td>
+        <td class="num pct-up">$588,100 <span class="muted">(+1.5%)</span></td>
+        <td class="num pct-up-strong">+12.0%</td>
+      </tr>
+      <tr>
+        <td><span class="en">1 Bedroom</span><span class="zh">一房</span></td>
+        <td class="num">$725,000</td>
+        <td class="num pct-up">$739,500 <span class="muted">(+2.0%)</span></td>
+        <td class="num pct-up">$769,100 <span class="muted">(+4.0%)</span></td>
+        <td class="num pct-up-strong">$807,500 <span class="muted">(+5.0%)</span></td>
+        <td class="num pct-up">$831,800 <span class="muted">(+3.0%)</span></td>
+        <td class="num pct-up">$848,400 <span class="muted">(+2.0%)</span></td>
+        <td class="num pct-up-strong">+17.0%</td>
+      </tr>
+      <tr>
+        <td><span class="en">2 Bedroom</span><span class="zh">两房</span></td>
+        <td class="num">$1,150,000</td>
+        <td class="num pct-up">$1,178,800 <span class="muted">(+2.5%)</span></td>
+        <td class="num pct-up-strong">$1,231,800 <span class="muted">(+4.5%)</span></td>
+        <td class="num pct-up-strong">$1,299,500 <span class="muted">(+5.5%)</span></td>
+        <td class="num pct-up-strong">$1,351,500 <span class="muted">(+4.0%)</span></td>
+        <td class="num pct-up">$1,392,100 <span class="muted">(+3.0%)</span></td>
+        <td class="num pct-up-strong">+21.1%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============= BEAR / BULL REFERENCE ============= -->
+<h2><span class="en">Bear & Bull Cumulative Returns (2026–2030)</span><span class="zh">悲观与乐观情景累计回报 (2026–2030)</span></h2>
+<p class="muted en lang-block">Reference table for sensitivity. Apply these cumulative returns over the Q1 2026 anchor prices in the base case tables above.</p>
+<p class="muted zh lang-block">敏感性参考表。可基于上方基准情景表中2026年Q1锚定价应用以下累计回报。</p>
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Segment</span><span class="zh">细分市场</span></th>
+      <th class="num"><span class="en">Bear (2026–2030)</span><span class="zh">悲观 (2026–2030)</span></th>
+      <th class="num"><span class="en">Base (2026–2030)</span><span class="zh">基准 (2026–2030)</span></th>
+      <th class="num"><span class="en">Bull (2026–2030)</span><span class="zh">乐观 (2026–2030)</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><span class="en">Coal Harbour · Studio</span><span class="zh">煤港 · 开间</span></td><td class="num pct-down">−1%</td><td class="num pct-up-strong">+18.2%</td><td class="num pct-up-strong">+38%</td></tr>
+    <tr><td><span class="en">Coal Harbour · 1BR</span><span class="zh">煤港 · 一房</span></td><td class="num pct-flat">+2%</td><td class="num pct-up-strong">+23.4%</td><td class="num pct-up-strong">+44%</td></tr>
+    <tr><td><span class="en">Coal Harbour · 2BR</span><span class="zh">煤港 · 两房</span></td><td class="num pct-up">+5%</td><td class="num pct-up-strong">+26.8%</td><td class="num pct-up-strong">+47%</td></tr>
+    <tr><td><span class="en">Yaletown · Studio</span><span class="zh">耶鲁镇 · 开间</span></td><td class="num pct-down">−3%</td><td class="num pct-up-strong">+14.8%</td><td class="num pct-up-strong">+34%</td></tr>
+    <tr><td><span class="en">Yaletown · 1BR</span><span class="zh">耶鲁镇 · 一房</span></td><td class="num pct-flat">+0%</td><td class="num pct-up-strong">+19.9%</td><td class="num pct-up-strong">+40%</td></tr>
+    <tr><td><span class="en">Yaletown · 2BR</span><span class="zh">耶鲁镇 · 两房</span></td><td class="num pct-up">+3%</td><td class="num pct-up-strong">+24.0%</td><td class="num pct-up-strong">+44%</td></tr>
+    <tr><td><span class="en">West End · Studio</span><span class="zh">西尾区 · 开间</span></td><td class="num pct-down">−4%</td><td class="num pct-up-strong">+13.1%</td><td class="num pct-up-strong">+32%</td></tr>
+    <tr><td><span class="en">West End · 1BR</span><span class="zh">西尾区 · 一房</span></td><td class="num pct-down">−1%</td><td class="num pct-up-strong">+18.2%</td><td class="num pct-up-strong">+38%</td></tr>
+    <tr><td><span class="en">West End · 2BR</span><span class="zh">西尾区 · 两房</span></td><td class="num pct-flat">+2%</td><td class="num pct-up-strong">+22.2%</td><td class="num pct-up-strong">+42%</td></tr>
+    <tr><td><span class="en">Downtown Core · Studio</span><span class="zh">市中心核心区 · 开间</span></td><td class="num pct-down-strong">−5%</td><td class="num pct-up-strong">+12.0%</td><td class="num pct-up-strong">+30%</td></tr>
+    <tr><td><span class="en">Downtown Core · 1BR</span><span class="zh">市中心核心区 · 一房</span></td><td class="num pct-down">−2%</td><td class="num pct-up-strong">+17.0%</td><td class="num pct-up-strong">+36%</td></tr>
+    <tr><td><span class="en">Downtown Core · 2BR</span><span class="zh">市中心核心区 · 两房</span></td><td class="num pct-flat">+1%</td><td class="num pct-up-strong">+21.1%</td><td class="num pct-up-strong">+41%</td></tr>
+  </tbody>
+</table>
+
+<!-- ============= METHODOLOGY ============= -->
+<h2><span class="en">Methodology &amp; Caveats</span><span class="zh">方法论与注意事项</span></h2>
+<p class="en lang-block">Anchor prices for Q1 2026 are estimated from REBGV monthly statistics, neighbourhood-level brokerage reports, and observed list-to-sale ratios for post-2000 buildings. Annual % changes are not derived from a regression model; they are assembled top-down from (1) an aggregate Downtown trend driven by macro factors weighted in the impact matrix, (2) a unit-type tilt reflecting differential rate sensitivity and demographic demand, and (3) a neighbourhood multiplier reflecting supply scarcity, buyer composition, and historical relative performance.</p>
+<p class="zh lang-block">2026年第一季度锚定价基于REBGV月度统计、社区层面经纪商报告，以及观察到的2000年后楼盘挂牌-成交比估算。年度涨幅并非源自回归模型，而是自上而下构建：（1）由因素影响矩阵中的宏观因素加权得出市中心总体趋势，（2）反映利率敏感度和人口需求差异的户型倾斜，（3）反映供应稀缺性、买家构成与历史相对表现的社区乘数。</p>
+
+<p class="en lang-block">Key assumptions that, if violated, would materially change the picture:</p>
+<p class="zh lang-block">若以下关键假设被打破，将实质改变全局：</p>
+<ul class="compact en lang-block">
+  <li>Bank of Canada brings inflation back to the 2% target by 2028 without a recession.</li>
+  <li>Federal immigration targets stabilize near the trimmed 2025 plan (no further deep cuts).</li>
+  <li>The presale construction freeze of 2023–2024 is real and translates 1:1 to a 2027–2029 completion drought downtown.</li>
+  <li>Foreign buyer ban remains in place through at least 2027 but is not extended further.</li>
+  <li>No major recession, large-scale geopolitical shock, or earthquake during the window.</li>
+</ul>
+<ul class="compact zh lang-block">
+  <li>加拿大央行在不引发衰退的前提下于2028年前将通胀拉回2%目标。</li>
+  <li>联邦移民目标稳定在2025年削减后水平（无进一步深度削减）。</li>
+  <li>2023–2024年楼花建设停滞属实，并将一比一转化为2027–2029年市中心建成量短缺。</li>
+  <li>外国买家禁令至少持续至2027年，但不再进一步延期。</li>
+  <li>预测期内未发生重大衰退、大规模地缘政治冲击或地震。</li>
+</ul>
+
+<p class="en lang-block">Variables not modeled explicitly: changes in property transfer tax tiers, capital gains inclusion rates, principal residence exemption rules, federal/provincial government changes, sustained CAD weakness, AI-driven employment shifts, and any major policy intervention specifically targeting condo investment activity.</p>
+<p class="zh lang-block">未明确建模的变量：地产转让税分层变化、资本利得纳入率、自住房豁免规则、联邦/省级政府更替、加元持续疲弱、AI驱动的就业结构变化，以及任何专门针对公寓投资行为的重大政策干预。</p>
+
+<div class="footnote">
+  <span class="en"><strong>Sources informing the analysis:</strong> Bank of Canada Monetary Policy Report and rate path outlook · CMHC Housing Market Outlook and presale completion pipeline data · Real Estate Board of Greater Vancouver (REBGV) monthly market statistics · Statistics Canada population and immigration data · Immigration, Refugees and Citizenship Canada (IRCC) Immigration Levels Plan 2025–2027 · BC Ministry of Finance (Speculation Tax, home flipping tax, PTT) · City of Vancouver Empty Homes Tax data · Royal LePage and Re/Max market commentary · Major bank economic forecasts (RBC, BMO, TD, Scotiabank). All projections are illustrative scenario estimates, not forecasts. Last updated April 27, 2026.</span>
+  <span class="zh"><strong>分析参考来源：</strong>加拿大央行货币政策报告及利率展望 · CMHC住房市场展望及楼花完工管道数据 · 大温哥华地产局（REBGV）月度市场统计 · 加拿大统计局人口与移民数据 · 加拿大移民部（IRCC）2025–2027移民计划 · BC省财政厅（投机税、炒房税、地产转让税） · 温哥华市空置房屋税数据 · Royal LePage与Re/Max市场评论 · 主要银行经济预测（RBC、BMO、TD、Scotiabank）。所有预测均为情景估算，并非确切预测。最后更新于2026年4月27日。</span>
+</div>
+
+</div>
+
+<script>
+  // Language switching
+  function setLang(lang) {
+    document.body.classList.remove('lang-en', 'lang-zh');
+    document.body.classList.add('lang-' + lang);
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    // Re-render charts so axis labels update
+    renderCharts();
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + target).classList.add('active');
+    });
+  });
+
+  // Common chart options
+  Chart.defaults.color = '#8b949e';
+  Chart.defaults.borderColor = '#2d3742';
+  Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Helvetica, Arial, sans-serif";
+
+  const years = ['2025', '2026', '2027', '2028', '2029', '2030'];
+
+  function compound(start, pcts) {
+    const out = [start];
+    let v = start;
+    pcts.forEach(p => { v = v * (1 + p/100); out.push(v); });
+    return out;
+  }
+
+  // Series
+  const oneBR = [2.5, 4.5, 5.5, 3.5, 2.5];
+  const coal1BR = oneBR.map(p => p + 0.6);
+  const yale1BR = oneBR;
+  const west1BR = oneBR.map(p => p - 0.3);
+  const core1BR = oneBR.map(p => p - 0.5);
+
+  const studio = [1.5, 3.5, 4.5, 2.5, 2.0];
+  const onebr  = [2.5, 4.5, 5.5, 3.5, 2.5];
+  const twobr  = [3.0, 5.0, 6.0, 4.5, 3.5];
+
+  const bearCH = [-3, -1, 1, 2, 3];
+  const baseCH = [3.1, 5.1, 6.1, 4.1, 3.1];
+  const bullCH = [5.5, 9, 10, 7, 5];
+
+  const labels = {
+    en: {
+      coal: 'Coal Harbour', yale: 'Yaletown', west: 'West End', core: 'Downtown Core',
+      studio: 'Studio', onebr: '1 Bedroom', twobr: '2 Bedroom',
+      bear: 'Bear', base: 'Base', bull: 'Bull',
+      yaxis: 'Price index (2025 = 100)'
+    },
+    zh: {
+      coal: '煤港', yale: '耶鲁镇', west: '西尾区', core: '市中心核心区',
+      studio: '开间', onebr: '一房', twobr: '两房',
+      bear: '悲观', base: '基准', bull: '乐观',
+      yaxis: '价格指数 (2025 = 100)'
+    }
+  };
+
+  let chartNbhd, chartUnit, chartScenario;
+
+  function getCurrentLang() {
+    return document.body.classList.contains('lang-zh') ? 'zh' : 'en';
+  }
+
+  function renderCharts() {
+    const L = labels[getCurrentLang()];
+    if (chartNbhd) chartNbhd.destroy();
+    if (chartUnit) chartUnit.destroy();
+    if (chartScenario) chartScenario.destroy();
+
+    chartNbhd = new Chart(document.getElementById('chart-nbhd'), {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: L.coal, data: compound(100, coal1BR), borderColor: '#58a6ff', backgroundColor: '#58a6ff22', tension: 0.25, borderWidth: 2.5 },
+          { label: L.yale, data: compound(100, yale1BR), borderColor: '#3fb950', backgroundColor: '#3fb95022', tension: 0.25, borderWidth: 2.5 },
+          { label: L.west, data: compound(100, west1BR), borderColor: '#d29922', backgroundColor: '#d2992222', tension: 0.25, borderWidth: 2.5 },
+          { label: L.core, data: compound(100, core1BR), borderColor: '#f85149', backgroundColor: '#f8514922', tension: 0.25, borderWidth: 2.5 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { title: { display: true, text: L.yaxis }, grid: { color: '#2d3742' } },
+          x: { grid: { color: '#2d3742' } }
+        }
+      }
+    });
+
+    chartUnit = new Chart(document.getElementById('chart-unit'), {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: L.studio, data: compound(100, studio), borderColor: '#d29922', backgroundColor: '#d2992222', tension: 0.25, borderWidth: 2.5 },
+          { label: L.onebr,  data: compound(100, onebr),  borderColor: '#58a6ff', backgroundColor: '#58a6ff22', tension: 0.25, borderWidth: 2.5 },
+          { label: L.twobr,  data: compound(100, twobr),  borderColor: '#3fb950', backgroundColor: '#3fb95022', tension: 0.25, borderWidth: 2.5 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { title: { display: true, text: L.yaxis }, grid: { color: '#2d3742' } },
+          x: { grid: { color: '#2d3742' } }
+        }
+      }
+    });
+
+    chartScenario = new Chart(document.getElementById('chart-scenario'), {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: L.bear, data: compound(100, bearCH), borderColor: '#f85149', backgroundColor: '#f8514922', tension: 0.25, borderWidth: 2.5, borderDash: [6, 4] },
+          { label: L.base, data: compound(100, baseCH), borderColor: '#58a6ff', backgroundColor: '#58a6ff33', tension: 0.25, borderWidth: 3, fill: '+1' },
+          { label: L.bull, data: compound(100, bullCH), borderColor: '#3fb950', backgroundColor: '#3fb95022', tension: 0.25, borderWidth: 2.5, borderDash: [6, 4] }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { title: { display: true, text: L.yaxis }, grid: { color: '#2d3742' } },
+          x: { grid: { color: '#2d3742' } }
+        }
+      }
+    });
+  }
+
+  renderCharts();
+</script>
+
+</body>
+</html>
